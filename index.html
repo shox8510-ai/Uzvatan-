@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uzvatan — hisob</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f2d03c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uzvatan">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f3f3ef;--card:#fff;--ink:#1d2229;--mut:#656d76;--line:#dcdcd2;--side:#fbeea0;--sideInk:#3b3300;--sideOn:#f3d94f;--top:#f2d03c;--acc:#2e8b46;--accT:#fff;--hot:#c8420c;--ok:#1f7a3d;--warn:#fff4d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14171a;--card:#1d2226;--ink:#e9edf0;--mut:#9aa4ad;--line:#2f373d;--side:#2c2910;--sideInk:#f3e9a8;--sideOn:#4d4514;--top:#3f390f;--acc:#46b062;--accT:#08210f;--hot:#ff8a4c;--ok:#5ccf84;--warn:#3a3213}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14171a;--card:#1d2226;--ink:#e9edf0;--mut:#9aa4ad;--line:#2f373d;--side:#2c2910;--sideInk:#f3e9a8;--sideOn:#4d4514;--top:#3f390f;--acc:#46b062;--accT:#08210f;--hot:#ff8a4c;--ok:#5ccf84;--warn:#3a3213}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{background:var(--top);color:var(--sideInk);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top b{font-size:1.05rem}.tr{display:flex;align-items:center;gap:2px;font-size:.85rem}.top button.ic{padding:2px 7px;background:none;border-color:transparent;font-size:1.05rem}
+#lock{display:none;position:fixed;inset:0;background:var(--bg);z-index:50;align-items:center;justify-content:center;padding:16px;overflow:auto}.lockbox{width:100%;max-width:360px;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--top);z-index:10}
+.app{display:flex;min-height:calc(100vh - 44px)}
+nav{background:var(--side);width:190px;flex:none;padding:8px 0}
+nav button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:var(--sideInk);font:inherit;padding:12px 16px;cursor:pointer;text-align:left}
+nav button.on{background:var(--sideOn);font-weight:700}
+main{flex:1;min-width:0;padding:16px;max-width:860px}
+h2{font-size:1.25rem;margin:0 0 12px}
+h3{font-size:1rem;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.kpi small{color:var(--mut);display:block}.kpi b{font-size:1.2rem}
+label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px;min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px}
+button.main{background:var(--acc);color:var(--accT);border-color:var(--acc);font-weight:700}
+.x{color:var(--hot);padding:9px 10px}
+.g{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:end}
+.g4{display:grid;gap:8px;grid-template-columns:1fr 1fr 70px 42px;align-items:end;margin-top:6px}
+.it{border-top:1px solid var(--line);padding:10px 0}.it:first-child{border-top:0}
+.ln{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);align-items:baseline}
+.ln:last-child{border-bottom:0}
+.big{font-size:1.7rem;font-weight:800;color:var(--acc)}
+.ok{color:var(--ok);font-weight:700}.neg{color:var(--hot);font-weight:700}.sm{color:var(--mut);font-size:.85rem}
+.low{background:var(--warn)}
+.msg{color:var(--hot);margin-top:8px;min-height:1.2em}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}.row .d{min-width:0;flex:1}
+.row .d div:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q{width:70px}
+@media(max-width:700px){
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+ .app{display:block;min-height:0}
+ nav{position:fixed;left:0;right:0;bottom:0;width:auto;display:flex;padding:0 0 env(safe-area-inset-bottom,0px);z-index:6;border-top:1px solid var(--line)}
+ nav button{flex-direction:column;gap:2px;font-size:.7rem;padding:8px 2px;text-align:center;align-items:center;justify-content:center;flex:1}
+ nav button span{font-size:1.25rem}
+ main{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="top"><b id="ttl">Uzvatan</b><div class="tr"><span id="date"></span><button class="ic" id="thm" type="button">🌙</button><button class="ic" id="lockbtn" type="button">🔒</button></div></div>
+<div id="lock"></div>
+<noscript><div style="padding:16px;background:#fff4d6;color:#3b3300">Bu sahifa JavaScript talab qiladi. Faylni Safari yoki Chrome brauzerida oching.</div></noscript>
+<div class="app"><nav id="nav" aria-label="Bo’limlar"></nav><main id="main"></main></div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function h(t,a,c){var e=document.createElement(t);for(var k in a||{}){var v=a[k];if(k==="class")e.className=v;else if(k==="text")e.textContent=tr(v);else if(k.slice(0,2)==="on")e[k]=v;else e.setAttribute(k,k==="placeholder"||k==="aria-label"?tr(v):v)}(c||[]).forEach(function(x){if(x!=null)e.appendChild(typeof x==="string"?document.createTextNode(tr(x)):x)});return e}
+function fresh(){return{cur:"UZS",rate:12700,products:[],sales:[],cart:[],bk:0,log:[],old:30}}
+var S=fresh(),V="home",RP="today",KEY=null,SALT=null,P={lang:"uz",theme:"auto"};
+function getL(k){try{return localStorage.getItem(k)}catch(e){return null}}
+try{var pr0=JSON.parse(getL("kassa_p")||"null");if(pr0){P.lang=pr0.lang||"uz";P.theme=pr0.theme||"auto"}}catch(e){}
+function saveP(){try{localStorage.setItem("kassa_p",JSON.stringify(P))}catch(e){}}
+function applyTheme(){var r=document.documentElement;if(P.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",P.theme)}
+function isDark(){return P.theme==="dark"||(P.theme==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+function load(o){S=fresh();for(var k in S)if(o&&o[k]!=null)S[k]=o[k];S.cur="UZS";S.products.forEach(function(p){p.cur="UZS";if(!p.b)p.b=[{t:Date.now(),q:p.q}]})}
+var U={ru:{"so’m":"сум","ta":"шт","kun":"дн."},en:{"so’m":"UZS","ta":"pcs","kun":"d"}};
+var D={ru:{
+"Uzvatan":"Uzvatan","Uzvatan — hisob":"Uzvatan — учёт","Bo’limlar":"Разделы",
+"Bosh sahifa":"Главная","Sotuv":"Продажа","Ombor":"Склад","Hisobot":"Отчёт","Sozlama":"Настройки",
+"Bugungi tushum":"Выручка за сегодня","Bugungi foyda":"Прибыль за сегодня","Sotilgan telefon":"Продано телефонов","Omborda":"На складе","Kam qolgan modellar":"Заканчиваются модели","Bugungi sotuvlar":"Продажи за сегодня","Bugun hali sotuv yo’q. “Sotuv” bo’limidan boshlang.":"Сегодня продаж ещё нет. Начните с раздела «Продажа».",
+"Modelni tanlang…":"Выберите модель…","Boshqa (qo’lda kiritish)":"Другое (ввод вручную)","Qo’shish":"Добавить","Telefon qo’shish":"Добавить телефон","Savat":"Корзина","Savat bo’sh.":"Корзина пуста.","Model nomi":"Название модели","Model":"Модель","Narxi (so’m)":"Цена (сум)","Tannarx (so’m)":"Себестоимость (сум)","Soni":"Кол-во","O’chirish":"Удалить","Jami to’lov":"Итого к оплате","Dollarda":"В долларах","Mijoz bergan pul (so’m)":"Деньги от клиента (сум)","Qaytim":"Сдача","Foyda":"Прибыль","Sotuvni saqlash":"Сохранить продажу","yetmaydi:":"не хватает:","Narx kiritilmagan.":"Цена не указана.","omborda faqat":"на складе только",
+"Yangi telefon":"Новый телефон","Omborga qo’shish":"Добавить на склад","Model nomi va sotuv narxini kiriting.":"Введите модель и цену продажи.","Ombor bo’sh. Yuqoridan telefon qo’shing.":"Склад пуст. Добавьте телефон выше.","Qoldiq":"Остаток","Tannarx":"Себестоимость","Sotuv narxi":"Цена продажи","Narxi":"Цена","O’chirilsinmi?":"Удалить?",
+"Davr":"Период","Bugun":"Сегодня","Shu oy":"Этот месяц","Hammasi":"Всё время","Tushum":"Выручка","Sotilgan":"Продано","Kunlar bo’yicha":"По дням","Sana":"Дата","Bu davrda sotuv yo’q.":"За этот период продаж нет.","Sotuvlar ro’yxati":"Список продаж","Ro’yxat bo’sh.":"Список пуст.","Sotuvni bekor qilish":"Отменить продажу","Bekor qilinsinmi?":"Отменить?","foyda":"прибыль","Sotuvni bekor qilsangiz, telefonlar omborga qaytadi.":"При отмене продажи телефоны возвращаются на склад.",
+"Dollar ($)":"Доллар ($)","So’m":"Сум","Valyuta":"Валюта","Ombor uchun narx valyutasi":"Валюта цен для склада","Dollar kursi (1$ = so’m)":"Курс доллара (1$ = сум)","Kurs o’zgarsa, dollarda kiritilgan narxlar yangi savatga yangi kurs bilan o’tadi. Saqlangan sotuvlar o’zgarmaydi.":"Если курс изменится, цены в долларах попадут в новую корзину по новому курсу. Сохранённые продажи не меняются.","Xavfli amal":"Опасное действие","Barcha ma’lumotni o’chirish":"Удалить все данные","Rostdan o’chirilsinmi? Yana bosing":"Точно удалить? Нажмите ещё раз",
+"Til":"Язык","Rejim":"Режим","Avto":"Авто","Kunduz":"День","Tun":"Ночь","Qulflash":"Заблокировать",
+"Zaxira nusxa":"Резервная копия","Zaxirani yuklab olish":"Скачать копию","Zaxirani nusxalash":"Скопировать копию","Zaxirani shu yerga qo’ying yoki fayl tanlang":"Вставьте копию сюда или выберите файл","Zaxira paroli":"Пароль копии","Zaxira":"Копия","Tiklash":"Восстановить","Joriy ma’lumot almashtiriladi.":"Текущие данные будут заменены.","Tayyor.":"Готово.","Matnni qo’lda nusxalang.":"Скопируйте текст вручную.","Xato: parol yoki zaxira noto’g’ri.":"Ошибка: неверный пароль или копия.",
+"Zaxira shifrlangan, uni xavfsiz yuborish mumkin. Telefon 7 kun ochilmasa, brauzer ma’lumotni o’chirib yuborishi mumkin: ilovani Bosh ekranga qo’shing va muntazam zaxira oling.":"Копия зашифрована, её можно безопасно отправлять. Если телефон не открывать 7 дней, браузер может удалить данные: добавьте приложение на главный экран и делайте копии регулярно.",
+"Zaxira nusxa olinmagan yoki eskirgan. Sozlama bo’limidan zaxira oling.":"Резервной копии нет или она устарела. Сделайте копию в разделе «Настройки».",
+"Kirish":"Вход","Parol o’rnating":"Задайте пароль","Parol":"Пароль","Parol (kamida 6 belgi)":"Пароль (не короче 6 символов)","Parolni takrorlang":"Повторите пароль","Saqlash":"Сохранить","Parollar mos emas.":"Пароли не совпадают.","Parol juda qisqa.":"Пароль слишком короткий.","Parol noto’g’ri.":"Неверный пароль.","Kuting:":"Подождите:","Parolni unutsangiz, ma’lumotni tiklab bo’lmaydi. Zaxira nusxa oling.":"Если забудете пароль, данные не восстановить. Делайте резервные копии.","Brauzer shifrlashni qo’llamaydi.":"Браузер не поддерживает шифрование.","Tarix":"История","Tur":"Тип","Kirim":"Приход","Bekor qilindi":"Отменено","O’chirildi":"Удалено","Qoldiq o’zgardi":"Остаток изменён","Inventarizatsiya":"Инвентаризация","Hisobda:":"В учёте:","Haqiqiy":"Фактически","Tasdiqlash":"Подтвердить","Bekor":"Отмена","Farq topilmadi.":"Расхождений нет.","Har bir modelning haqiqiy sonini kiriting. Farq bo’lsa, ombor tuzatiladi va tarixga yoziladi.":"Введите фактическое количество каждой модели. При расхождении склад исправится, запись попадёт в историю.","Ombor bo’sh.":"Склад пуст.","omborda turibdi":"на складе","Bugun qo’shilgan":"Добавлено сегодня","Uzoq turgan telefonlar":"Давно лежат на складе","Saralash":"Сортировка","Qo’shilgan tartibda":"По порядку добавления","Eng eskisi birinchi":"Сначала самые старые","Uzoq turgan deb hisoblash (kun)":"Считать залежавшимся после (дней)","Tarix bo’sh.":"История пуста."},
+en:{
+"Uzvatan":"Uzvatan","Uzvatan — hisob":"Uzvatan — accounts","Bo’limlar":"Sections",
+"Bosh sahifa":"Home","Sotuv":"Sale","Ombor":"Stock","Hisobot":"Report","Sozlama":"Settings",
+"Bugungi tushum":"Revenue today","Bugungi foyda":"Profit today","Sotilgan telefon":"Phones sold","Omborda":"In stock","Kam qolgan modellar":"Low stock models","Bugungi sotuvlar":"Today’s sales","Bugun hali sotuv yo’q. “Sotuv” bo’limidan boshlang.":"No sales yet today. Start in the “Sale” section.",
+"Modelni tanlang…":"Choose a model…","Boshqa (qo’lda kiritish)":"Other (type manually)","Qo’shish":"Add","Telefon qo’shish":"Add phone","Savat":"Cart","Savat bo’sh.":"Cart is empty.","Model nomi":"Model name","Model":"Model","Narxi (so’m)":"Price (UZS)","Tannarx (so’m)":"Cost (UZS)","Soni":"Qty","O’chirish":"Delete","Jami to’lov":"Total to pay","Dollarda":"In dollars","Mijoz bergan pul (so’m)":"Cash from customer (UZS)","Qaytim":"Change","Foyda":"Profit","Sotuvni saqlash":"Save sale","yetmaydi:":"short by:","Narx kiritilmagan.":"No price entered.","omborda faqat":"only in stock:",
+"Yangi telefon":"New phone","Omborga qo’shish":"Add to stock","Model nomi va sotuv narxini kiriting.":"Enter the model and the sale price.","Ombor bo’sh. Yuqoridan telefon qo’shing.":"Stock is empty. Add a phone above.","Qoldiq":"Stock","Tannarx":"Cost","Sotuv narxi":"Sale price","Narxi":"Price","O’chirilsinmi?":"Delete?",
+"Davr":"Period","Bugun":"Today","Shu oy":"This month","Hammasi":"All time","Tushum":"Revenue","Sotilgan":"Sold","Kunlar bo’yicha":"By day","Sana":"Date","Bu davrda sotuv yo’q.":"No sales in this period.","Sotuvlar ro’yxati":"Sales list","Ro’yxat bo’sh.":"The list is empty.","Sotuvni bekor qilish":"Cancel sale","Bekor qilinsinmi?":"Cancel?","foyda":"profit","Sotuvni bekor qilsangiz, telefonlar omborga qaytadi.":"If you cancel a sale, the phones return to stock.",
+"Dollar ($)":"Dollar ($)","So’m":"UZS","Valyuta":"Currency","Ombor uchun narx valyutasi":"Price currency for stock","Dollar kursi (1$ = so’m)":"Dollar rate (1$ = UZS)","Kurs o’zgarsa, dollarda kiritilgan narxlar yangi savatga yangi kurs bilan o’tadi. Saqlangan sotuvlar o’zgarmaydi.":"If the rate changes, dollar prices enter new carts at the new rate. Saved sales do not change.","Xavfli amal":"Danger zone","Barcha ma’lumotni o’chirish":"Delete all data","Rostdan o’chirilsinmi? Yana bosing":"Really delete? Tap again",
+"Til":"Language","Rejim":"Mode","Avto":"Auto","Kunduz":"Day","Tun":"Night","Qulflash":"Lock",
+"Zaxira nusxa":"Backup","Zaxirani yuklab olish":"Download backup","Zaxirani nusxalash":"Copy backup","Zaxirani shu yerga qo’ying yoki fayl tanlang":"Paste the backup here or choose a file","Zaxira paroli":"Backup password","Zaxira":"Backup","Tiklash":"Restore","Joriy ma’lumot almashtiriladi.":"Current data will be replaced.","Tayyor.":"Done.","Matnni qo’lda nusxalang.":"Copy the text manually.","Xato: parol yoki zaxira noto’g’ri.":"Error: wrong password or backup.",
+"Zaxira shifrlangan, uni xavfsiz yuborish mumkin. Telefon 7 kun ochilmasa, brauzer ma’lumotni o’chirib yuborishi mumkin: ilovani Bosh ekranga qo’shing va muntazam zaxira oling.":"The backup is encrypted, so it is safe to send. If the phone does not open the app for 7 days, the browser may delete the data: add the app to the Home Screen and back up regularly.",
+"Zaxira nusxa olinmagan yoki eskirgan. Sozlama bo’limidan zaxira oling.":"No backup yet, or it is old. Make one in Settings.",
+"Kirish":"Sign in","Parol o’rnating":"Set a password","Parol":"Password","Parol (kamida 6 belgi)":"Password (at least 6 characters)","Parolni takrorlang":"Repeat password","Saqlash":"Save","Parollar mos emas.":"Passwords do not match.","Parol juda qisqa.":"Password is too short.","Parol noto’g’ri.":"Wrong password.","Kuting:":"Wait:","Parolni unutsangiz, ma’lumotni tiklab bo’lmaydi. Zaxira nusxa oling.":"If you forget the password, the data cannot be recovered. Keep backups.","Brauzer shifrlashni qo’llamaydi.":"This browser does not support encryption.","Tarix":"History","Tur":"Type","Kirim":"Received","Bekor qilindi":"Cancelled","O’chirildi":"Deleted","Qoldiq o’zgardi":"Stock changed","Inventarizatsiya":"Stock count","Hisobda:":"Recorded:","Haqiqiy":"Counted","Tasdiqlash":"Confirm","Bekor":"Cancel","Farq topilmadi.":"No differences found.","Har bir modelning haqiqiy sonini kiriting. Farq bo’lsa, ombor tuzatiladi va tarixga yoziladi.":"Enter the counted quantity for each model. Differences are corrected in stock and logged in history.","Ombor bo’sh.":"Stock is empty.","omborda turibdi":"in stock","Bugun qo’shilgan":"Added today","Uzoq turgan telefonlar":"Long in stock","Saralash":"Sort","Qo’shilgan tartibda":"In order added","Eng eskisi birinchi":"Oldest first","Uzoq turgan deb hisoblash (kun)":"Treat as slow after (days)","Tarix bo’sh.":"History is empty."}};
+function tr(s){if(typeof s!=="string"||P.lang==="uz")return s;var d=D[P.lang];return Object.prototype.hasOwnProperty.call(d,s)?d[s]:(U[P.lang].hasOwnProperty(s)?U[P.lang][s]:s)}
+function b64(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
+function unb(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function mkKey(pw,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]).then(function(m){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:310000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
+function enc(){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},KEY,new TextEncoder().encode(JSON.stringify(S))).then(function(d){return JSON.stringify({v:1,s:b64(SALT),i:b64(iv),d:b64(d)})})}
+function dec(blob,key){var o=JSON.parse(blob);return crypto.subtle.decrypt({name:"AES-GCM",iv:unb(o.i)},key,unb(o.d)).then(function(d){return JSON.parse(new TextDecoder().decode(d))})}
+function save(){if(!KEY)return;enc().then(function(t){try{localStorage.setItem("kassa3",t)}catch(e){}})}
+function f(n){return Math.round(n).toLocaleString("ru-RU").replace(/\u00a0/g," ")}
+function pad(n){return("0"+n).slice(-2)}
+function dkey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function nice(k){var p=k.split("-");return p[2]+"."+p[1]+"."+p[0]}
+function uzs(v,c){return c==="USD"?v*S.rate:v}
+function sym(){return tr("so’m")}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function two(btn,label,fn){btn.onclick=function(){if(btn.dataset.s){fn()}else{btn.dataset.s="1";btn.textContent=tr(label);setTimeout(function(){btn.dataset.s="";btn.textContent="✕"},3000)}}}
+function num(el){return parseFloat(el.value)||0}
+function fld(lbl,attrs){var i=h("input",attrs);return{w:h("div",{},[h("label",{text:lbl}),i]),i:i}}
+
+function addB(p,q){p.b.push({t:Date.now(),q:q})}
+function takeB(p,q){while(q>0&&p.b.length){var b=p.b[0];if(b.q>q){b.q-=q;q=0}else{q-=b.q;p.b.shift()}}}
+function setQ(p,n){var d=n-p.q;if(d>0)addB(p,d);else if(d<0)takeB(p,-d);p.q=n}
+function age(p){var b=(p.b||[]).filter(function(x){return x.q>0})[0];return p.q>0&&b?Math.floor((Date.now()-b.t)/864e5):null}
+function lg(k,o){o.t=Date.now();o.k=k;S.log.push(o);if(S.log.length>1000)S.log.shift()}
+var SORT="add",LF="all";
+function ageTxt(a){return a===0?tr("Bugun qo’shilgan"):a+" "+tr("kun")+" "+tr("omborda turibdi")}
+var NAV=[["home","Bosh sahifa","🏠"],["sell","Sotuv","🛒"],["stock","Ombor","📦"],["hist","Tarix","🕘"],["rep","Hisobot","📊"],["set","Sozlama","⚙️"]];
+function go(v){V=v;draw()}
+function draw(){
+  var n=$("nav");n.innerHTML="";
+  NAV.forEach(function(x){n.appendChild(h("button",{class:(V===x[0]||(V==="inv"&&x[0]==="stock"))?"on":"",onclick:function(){go(x[0])}},[h("span",{text:x[2]}),x[1]]))});
+  var m=$("main");m.innerHTML="";
+  ({home:home,sell:sell,stock:stock,inv:inv,hist:hist,rep:rep,set:setts})[V](m);
+}
+function sums(list){var t=0,p=0,c=0;list.forEach(function(s){t+=s.total;p+=s.profit;c+=s.count});return{t:t,p:p,c:c}}
+function kpi(l,v){return h("div",{class:"kpi"},[h("small",{text:l}),h("b",{text:v})])}
+
+function home(m){
+  var td=dkey(new Date()),list=S.sales.filter(function(s){return s.day===td}),a=sums(list);
+  var stockN=S.products.reduce(function(x,p){return x+p.q},0);
+  m.appendChild(h("h2",{text:"Bosh sahifa"}));
+  m.appendChild(h("div",{class:"kpis"},[kpi("Bugungi tushum",f(a.t)+" "+tr("so’m")),kpi("Bugungi foyda",f(a.p)+" "+tr("so’m")),kpi("Sotilgan telefon",String(a.c)+" "+tr("ta")),kpi("Omborda",stockN+" "+tr("ta"))]));
+  if(S.sales.length&&Date.now()-(S.bk||0)>6048e5)m.appendChild(h("div",{class:"card low"},[h("div",{text:"Zaxira nusxa olinmagan yoki eskirgan. Sozlama bo’limidan zaxira oling."})]));
+  var low=S.products.filter(function(p){return p.q<=2});
+  if(low.length){var c=h("div",{class:"card low"},[h("h3",{text:"Kam qolgan modellar"})]);low.forEach(function(p){c.appendChild(h("div",{class:"ln"},[p.n,h("b",{text:p.q+" "+tr("ta")})]))});m.appendChild(c)}
+  var slow=S.products.filter(function(p){var a=age(p);return a!=null&&a>=S.old}).sort(function(a,b){return age(b)-age(a)}).slice(0,5);
+  if(slow.length){var c3=h("div",{class:"card"},[h("h3",{text:"Uzoq turgan telefonlar"})]);slow.forEach(function(p){c3.appendChild(h("div",{class:"ln"},[p.n,h("b",{class:"neg",text:age(p)+" "+tr("kun")})]))});m.appendChild(c3)}
+  var c2=h("div",{class:"card"},[h("h3",{text:"Bugungi sotuvlar"})]);
+  if(!list.length)c2.appendChild(h("div",{class:"sm",text:"Bugun hali sotuv yo’q. “Sotuv” bo’limidan boshlang."}));
+  list.slice().reverse().forEach(function(s){c2.appendChild(h("div",{class:"row"},[h("div",{class:"d"},[h("div",{text:s.names}),h("div",{class:"sm",text:s.time})]),h("b",{text:f(s.total)})]))});
+  m.appendChild(c2);
+}
+
+function sell(m){
+  m.appendChild(h("h2",{text:"Sotuv"}));
+  var sel=h("select",{"aria-label":"Model"});
+  sel.appendChild(h("option",{value:"",text:"Modelni tanlang…"}));
+  S.products.forEach(function(p){if(p.q>0)sel.appendChild(h("option",{value:p.id,text:p.n+" ("+p.q+" "+tr("ta")+")"}))});
+  sel.appendChild(h("option",{value:"manual",text:"Boshqa (qo’lda kiritish)"}));
+  var add=h("button",{class:"main",text:"Qo’shish",onclick:function(){
+    if(!sel.value)return;
+    if(sel.value==="manual")S.cart.push({pid:null,n:"",p:0,c:0,q:1});
+    else{var p=S.products.filter(function(x){return x.id===sel.value})[0];if(!p)return;S.cart.push({pid:p.id,n:p.n,p:uzs(p.p,p.cur),c:uzs(p.c,p.cur),q:1})}
+    save();draw()}});
+  m.appendChild(h("div",{class:"card"},[h("div",{class:"g",style:"grid-template-columns:1fr auto"},[h("div",{},[h("label",{text:"Telefon qo’shish"}),sel]),add])]));
+  var box=h("div",{class:"card"},[h("h3",{text:"Savat"})]);
+  if(!S.cart.length)box.appendChild(h("div",{class:"sm",text:"Savat bo’sh."}));
+  S.cart.forEach(function(it,i){
+    var d=h("div",{class:"it"});
+    if(it.pid)d.appendChild(h("b",{text:it.n}));
+    else{var ni=h("input",{placeholder:"Model nomi","aria-label":"Model",value:it.n});ni.oninput=function(){it.n=ni.value;save()};d.appendChild(ni)}
+    var g=h("div",{class:"g4"});
+    var fp=fld("Narxi (so’m)",{type:"number",inputmode:"numeric",min:"0",value:it.p||""});
+    var fc=fld("Tannarx (so’m)",{type:"number",inputmode:"numeric",min:"0",value:it.c||""});
+    var fq=fld("Soni",{type:"number",inputmode:"numeric",min:"1",value:it.q});
+    fp.i.oninput=function(){it.p=num(fp.i);upd()};fc.i.oninput=function(){it.c=num(fc.i);upd()};fq.i.oninput=function(){it.q=Math.max(0,Math.round(num(fq.i)));upd()};
+    var x=h("button",{class:"x",text:"✕","aria-label":"O’chirish",onclick:function(){S.cart.splice(i,1);save();draw()}});
+    [fp.w,fc.w,fq.w,x].forEach(function(e){g.appendChild(e)});d.appendChild(g);box.appendChild(d);
+  });
+  m.appendChild(box);
+  var sm=h("div",{class:"card"});
+  sm.appendChild(h("div",{class:"ln"},[h("span",{text:"Jami to’lov"}),h("span",{class:"big",id:"tot"})]));
+  var paid=h("input",{id:"paid",type:"number",inputmode:"numeric",min:"0",placeholder:"0"});paid.oninput=upd;
+  sm.appendChild(h("div",{style:"margin:8px 0"},[h("label",{text:"Mijoz bergan pul (so’m)"}),paid]));
+  sm.appendChild(h("div",{class:"ln"},[h("span",{text:"Qaytim"}),h("b",{id:"chg"})]));
+  sm.appendChild(h("div",{class:"ln"},[h("span",{text:"Foyda"}),h("b",{id:"prf"})]));
+  sm.appendChild(h("div",{class:"msg",id:"msg"}));
+  sm.appendChild(h("button",{class:"main",text:"Sotuvni saqlash",onclick:finish}));
+  m.appendChild(sm);upd();
+}
+function tot(){var t=0,c=0,n=0;S.cart.forEach(function(it){t+=it.p*it.q;c+=it.c*it.q;if(it.p>0)n+=it.q});return{t:t,p:t-c,n:n}}
+function upd(){
+  var a=tot();$("tot").textContent=f(a.t)+" "+tr("so’m");
+  var pd=num($("paid")),ch=pd-a.t,e=$("chg");
+  if(pd>0){e.textContent=ch>=0?f(ch)+" "+tr("so’m"):tr("yetmaydi:")+" "+f(-ch)+" "+tr("so’m");e.className=ch>=0?"ok":"neg"}else{e.textContent="0";e.className=""}
+  var p=$("prf");p.textContent=f(a.p)+" "+tr("so’m");p.className=a.p>=0?"ok":"neg";save();
+}
+function finish(){
+  var a=tot(),msg=$("msg");msg.textContent="";
+  if(a.t<=0){msg.textContent=tr("Narx kiritilmagan.");return}
+  for(var i=0;i<S.cart.length;i++){var it=S.cart[i];if(it.pid){var p=S.products.filter(function(x){return x.id===it.pid})[0];if(p&&p.q<it.q){msg.textContent=it.n+": "+tr("omborda faqat")+" "+p.q+" "+tr("ta")+".";return}}}
+  S.cart.forEach(function(it){if(it.pid){S.products.forEach(function(p){if(p.id===it.pid)setQ(p,p.q-it.q)})}});
+  var d=new Date(),lines=S.cart.filter(function(it){return it.p>0}).map(function(it){return{pid:it.pid,n:it.n||"Telefon",p:it.p,c:it.c,q:it.q}});
+  S.sales.push({id:uid(),day:dkey(d),time:pad(d.getHours())+":"+pad(d.getMinutes()),lines:lines,names:lines.map(function(l){return l.n+(l.q>1?" ×"+l.q:"")}).join(", "),count:a.n,total:a.t,profit:a.p});
+  var ls=S.sales[S.sales.length-1];lg("sale",{n:ls.names,v:ls.total});S.cart=[];save();go("home");
+}
+
+function stock(m){
+  m.appendChild(h("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px"},[h("h2",{text:"Ombor",style:"margin:0"}),h("button",{text:"Inventarizatsiya",onclick:function(){go("inv")}})]));
+  var n=fld("Model",{placeholder:"iPhone 15 128GB"}),c=fld(tr("Tannarx")+" ("+sym()+")",{type:"number",inputmode:"decimal",min:"0"}),p=fld(tr("Sotuv narxi")+" ("+sym()+")",{type:"number",inputmode:"decimal",min:"0"}),q=fld("Soni",{type:"number",inputmode:"numeric",min:"1",value:"1"});
+  var msg=h("div",{class:"msg"});
+  var form=h("div",{class:"card"},[h("h3",{text:"Yangi telefon"}),h("div",{class:"g"},[n.w,c.w,p.w,q.w]),msg,h("button",{class:"main",text:"Omborga qo’shish",style:"margin-top:8px",onclick:function(){
+    if(!n.i.value.trim()||num(p.i)<=0){msg.textContent=tr("Model nomi va sotuv narxini kiriting.");return}
+    var ex=S.products.filter(function(x){return x.n.toLowerCase()===n.i.value.trim().toLowerCase()&&x.cur==="UZS"})[0];
+    var k=Math.max(1,Math.round(num(q.i)));
+    if(ex){setQ(ex,ex.q+k);ex.c=num(c.i);ex.p=num(p.i)}
+    else S.products.push({id:uid(),n:n.i.value.trim(),c:num(c.i),p:num(p.i),q:k,cur:"UZS",b:[{t:Date.now(),q:k}]});
+    lg("in",{n:n.i.value.trim(),a:k,c:num(c.i),p:num(p.i),u:"UZS"});
+    save();draw()}})]);
+  m.appendChild(form);
+  var list=h("div",{class:"card"},[h("h3",{text:tr("Qoldiq")+" ("+S.products.length+")"})]);
+  if(!S.products.length)list.appendChild(h("div",{class:"sm",text:"Ombor bo’sh. Yuqoridan telefon qo’shing."}));
+  if(S.products.length>1){var so=h("select",{"aria-label":"Saralash",style:"margin-bottom:8px"},[h("option",{value:"add",text:"Qo’shilgan tartibda"}),h("option",{value:"old",text:"Eng eskisi birinchi"})]);so.value=SORT;so.onchange=function(){SORT=so.value;draw()};list.appendChild(so)}
+  var arr=S.products.slice();if(SORT==="old")arr.sort(function(a,b){var x=age(a),y=age(b);return (y==null?-1:y)-(x==null?-1:x)});
+  arr.forEach(function(pr){
+    var qi=h("input",{class:"q",type:"number",inputmode:"numeric",min:"0",value:pr.q,"aria-label":"Qoldiq"});qi.onchange=function(){var nq=Math.max(0,Math.round(num(qi)));if(nq!==pr.q){lg("edit",{n:pr.n,a:pr.q,b:nq});setQ(pr,nq);save();draw()}};
+    var x=h("button",{class:"x",text:"✕","aria-label":"O’chirish"});two(x,"O’chirilsinmi?",function(){lg("del",{n:pr.n,a:pr.q});S.products=S.products.filter(function(z){return z!==pr});save();draw()});
+    var cs=pr.cur==="USD"?"$":tr("so’m");
+    list.appendChild(h("div",{class:"row"+(pr.q<=2?" low":"")},[h("div",{class:"d"},[h("div",{text:pr.n}),h("div",{class:"sm",text:tr("Tannarx")+" "+f(pr.c)+" · "+tr("Narxi")+" "+f(pr.p)+" "+cs}),age(pr)==null?null:h("div",{class:"sm"+(age(pr)>=S.old?" neg":""),text:ageTxt(age(pr))})]),qi,x]));
+  });
+  m.appendChild(list);
+}
+
+function rep(m){
+  m.appendChild(h("h2",{text:"Hisobot"}));
+  var sel=h("select",{"aria-label":"Davr"},[h("option",{value:"today",text:"Bugun"}),h("option",{value:"month",text:"Shu oy"}),h("option",{value:"all",text:"Hammasi"})]);
+  sel.value=RP;sel.onchange=function(){RP=sel.value;draw()};
+  m.appendChild(h("div",{class:"card"},[h("label",{text:"Davr"}),sel]));
+  var now=new Date(),td=dkey(now),mo=td.slice(0,7);
+  var list=S.sales.filter(function(s){return RP==="all"||(RP==="today"?s.day===td:s.day.slice(0,7)===mo)});
+  var a=sums(list);
+  m.appendChild(h("div",{class:"kpis"},[kpi("Tushum",f(a.t)+" "+tr("so’m")),kpi("Foyda",f(a.p)+" "+tr("so’m")),kpi("Sotilgan",a.c+" "+tr("ta"))]));
+  var days={};list.forEach(function(s){var d=days[s.day]||(days[s.day]={c:0,t:0,p:0});d.c+=s.count;d.t+=s.total;d.p+=s.profit});
+  var keys=Object.keys(days).sort().reverse();
+  var tb=h("table",{},[h("tr",{},[h("th",{text:"Sana"}),h("th",{text:"Soni"}),h("th",{text:"Tushum"}),h("th",{text:"Foyda"})])]);
+  keys.forEach(function(k){var d=days[k];tb.appendChild(h("tr",{},[h("td",{text:nice(k)}),h("td",{text:String(d.c)}),h("td",{text:f(d.t)}),h("td",{text:f(d.p)})]))});
+  m.appendChild(h("div",{class:"card scroll"},[h("h3",{text:"Kunlar bo’yicha"}),keys.length?tb:h("div",{class:"sm",text:"Bu davrda sotuv yo’q."})]));
+  var c=h("div",{class:"card"},[h("h3",{text:"Sotuvlar ro’yxati"})]);
+  list.slice().reverse().forEach(function(s){
+    var x=h("button",{class:"x",text:"✕","aria-label":"Sotuvni bekor qilish"});
+    two(x,"Bekor qilinsinmi?",function(){lg("void",{n:s.names,v:s.total});s.lines.forEach(function(l){S.products.forEach(function(p){if(p.id===l.pid)setQ(p,p.q+l.q)})});S.sales=S.sales.filter(function(z){return z!==s});save();draw()});
+    c.appendChild(h("div",{class:"row"},[h("div",{class:"d"},[h("div",{text:s.names}),h("div",{class:"sm",text:nice(s.day)+" "+s.time+" · "+tr("foyda")+" "+f(s.profit)})]),h("b",{text:f(s.total)}),x]));
+  });
+  if(!list.length)c.appendChild(h("div",{class:"sm",text:"Ro’yxat bo’sh."}));
+  c.appendChild(h("div",{class:"sm",style:"margin-top:8px",text:"Sotuvni bekor qilsangiz, telefonlar omborga qaytadi."}));
+  m.appendChild(c);
+}
+
+function setts(m){
+  m.appendChild(h("h2",{text:"Sozlama"}));prefsCard(m);backupCard(m);
+  var oi=h("input",{type:"number",inputmode:"numeric",min:"1",value:S.old});oi.oninput=function(){S.old=Math.max(1,Math.round(num(oi))||30);save()};
+  m.appendChild(h("div",{class:"card"},[h("div",{},[h("label",{text:"Uzoq turgan deb hisoblash (kun)"}),oi])]));
+  var x=h("button",{class:"x",text:"Barcha ma’lumotni o’chirish"});
+  x.onclick=function(){if(x.dataset.s){S=fresh();save();go("home")}else{x.dataset.s="1";x.textContent=tr("Rostdan o’chirilsinmi? Yana bosing");setTimeout(function(){x.dataset.s="";x.textContent=tr("Barcha ma’lumotni o’chirish")},4000)}};
+  m.appendChild(h("div",{class:"card"},[h("h3",{text:"Xavfli amal"}),x]));
+}
+
+function inv(m){
+  m.appendChild(h("h2",{text:"Inventarizatsiya"}));
+  m.appendChild(h("div",{class:"sm",style:"margin-bottom:8px",text:"Har bir modelning haqiqiy sonini kiriting. Farq bo’lsa, ombor tuzatiladi va tarixga yoziladi."}));
+  var box=h("div",{class:"card"}),rows=[],msg=h("div",{class:"msg"});
+  if(!S.products.length)box.appendChild(h("div",{class:"sm",text:"Ombor bo’sh."}));
+  S.products.forEach(function(p){
+    var i=h("input",{class:"q",type:"number",inputmode:"numeric",min:"0",value:p.q,"aria-label":"Haqiqiy"}),d=h("b",{});
+    function sh(){var n=Math.max(0,Math.round(num(i))),df=n-p.q;d.textContent=df?(df>0?"+":"−")+Math.abs(df):"";d.className=df>0?"ok":"neg"}
+    i.oninput=sh;rows.push({p:p,i:i});
+    box.appendChild(h("div",{class:"row"},[h("div",{class:"d"},[h("div",{text:p.n}),h("div",{class:"sm",text:tr("Hisobda:")+" "+p.q})]),d,i]));
+  });
+  m.appendChild(box);m.appendChild(msg);
+  m.appendChild(h("div",{style:"display:flex;gap:8px"},[h("button",{class:"main",text:"Tasdiqlash",onclick:function(){
+    var ch=0;rows.forEach(function(r){var n=Math.max(0,Math.round(num(r.i)));if(n!==r.p.q){lg("inv",{n:r.p.n,a:r.p.q,b:n});setQ(r.p,n);ch++}});
+    if(!ch){msg.textContent=tr("Farq topilmadi.");return}
+    save();go("stock")}}),h("button",{text:"Bekor",onclick:function(){go("stock")}})]));
+}
+var KL={in:"Kirim",sale:"Sotuv",void:"Bekor qilindi",del:"O’chirildi",edit:"Qoldiq o’zgardi",inv:"Inventarizatsiya"};
+function hist(m){
+  m.appendChild(h("h2",{text:"Tarix"}));
+  var sel=h("select",{"aria-label":"Tur"},[h("option",{value:"all",text:"Hammasi"})]);
+  Object.keys(KL).forEach(function(k){sel.appendChild(h("option",{value:k,text:KL[k]}))});
+  sel.value=LF;sel.onchange=function(){LF=sel.value;draw()};
+  m.appendChild(h("div",{class:"card"},[sel]));
+  var c=h("div",{class:"card"}),list=S.log.filter(function(e){return LF==="all"||e.k===LF}).slice().reverse().slice(0,200);
+  if(!list.length)c.appendChild(h("div",{class:"sm",text:"Tarix bo’sh."}));
+  list.forEach(function(e){
+    var d=new Date(e.t),when=nice(dkey(d))+" "+pad(d.getHours())+":"+pad(d.getMinutes()),det="",sub="",right="";
+    if(e.k==="in"){det=e.n+" ×"+e.a;sub=tr("Tannarx")+" "+f(e.c)+" · "+tr("Narxi")+" "+f(e.p)+" "+(e.u==="USD"?"$":tr("so’m"))}
+    else if(e.k==="sale"||e.k==="void"){det=e.n;right=f(e.v)}
+    else if(e.k==="del")det=e.n+" ("+e.a+" "+tr("ta")+")";
+    else det=e.n+": "+e.a+" → "+e.b;
+    c.appendChild(h("div",{class:"row"},[h("div",{class:"d"},[h("div",{},[h("b",{text:KL[e.k]}),": "+det]),h("div",{class:"sm",text:when+(sub?" · "+sub:"")})]),right?h("b",{text:right}):null]));
+  });
+  m.appendChild(c);
+}
+
+function prefsCard(m){
+  var lg=h("select",{"aria-label":"Til"},[h("option",{value:"uz",text:"O’zbekcha"}),h("option",{value:"ru",text:"Русский"}),h("option",{value:"en",text:"English"})]);lg.value=P.lang;
+  lg.onchange=function(){P.lang=lg.value;saveP();applyStatic();draw()};
+  var th=h("select",{"aria-label":"Rejim"},[h("option",{value:"auto",text:"Avto"}),h("option",{value:"light",text:"Kunduz"}),h("option",{value:"dark",text:"Tun"})]);th.value=P.theme;
+  th.onchange=function(){P.theme=th.value;saveP();applyTheme();applyStatic()};
+  m.appendChild(h("div",{class:"card"},[h("div",{class:"g"},[h("div",{},[h("label",{text:"Til"}),lg]),h("div",{},[h("label",{text:"Rejim"}),th])])]));
+}
+function backupCard(m){
+  var out=h("div",{class:"msg"}),ta=h("textarea",{rows:"3","aria-label":"Zaxira",placeholder:"Zaxirani shu yerga qo’ying yoki fayl tanlang"}),pw=h("input",{type:"password","aria-label":"Zaxira paroli",placeholder:"Zaxira paroli",style:"margin-top:8px"});
+  function mark(){S.bk=Date.now();save()}
+  var b1=h("button",{text:"Zaxirani yuklab olish",onclick:function(){enc().then(function(t){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="dokon-zaxira-"+dkey(new Date())+".json";document.body.appendChild(a);a.click();a.remove();mark();out.textContent=tr("Tayyor.")})}});
+  var b2=h("button",{text:"Zaxirani nusxalash",onclick:function(){enc().then(function(t){ta.value=t;mark();var ok=function(){out.textContent=tr("Tayyor.")},no=function(){ta.select();out.textContent=tr("Matnni qo’lda nusxalang.")};try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}})}});
+  var fi=h("input",{type:"file",accept:".json,application/json","aria-label":"Zaxira",style:"margin-top:8px"});
+  fi.onchange=function(){if(!fi.files[0])return;var r=new FileReader();r.onload=function(){ta.value=r.result};r.readAsText(fi.files[0])};
+  var b3=h("button",{class:"main",text:"Tiklash",style:"margin-top:8px",onclick:function(){
+    var t=ta.value.trim(),o;try{o=JSON.parse(t)}catch(e){out.textContent=tr("Xato: parol yoki zaxira noto’g’ri.");return}
+    mkKey(pw.value,unb(o.s)).then(function(k){return dec(t,k)}).then(function(d){load(d);save();go("home")}).catch(function(){out.textContent=tr("Xato: parol yoki zaxira noto’g’ri.")})}});
+  m.appendChild(h("div",{class:"card"},[h("h3",{text:"Zaxira nusxa"}),h("div",{class:"sm",style:"margin-bottom:8px",text:"Zaxira shifrlangan, uni xavfsiz yuborish mumkin. Telefon 7 kun ochilmasa, brauzer ma’lumotni o’chirib yuborishi mumkin: ilovani Bosh ekranga qo’shing va muntazam zaxira oling."}),h("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},[b1,b2]),h("h3",{text:"Zaxirani tiklash",style:"margin-top:14px"}),ta,fi,pw,h("div",{class:"sm",style:"margin-top:6px",text:"Joriy ma’lumot almashtiriladi."}),b3,out]));
+}
+function applyStatic(){
+  document.documentElement.lang=P.lang;document.title=tr("Uzvatan — hisob");
+  $("ttl").textContent=tr("Uzvatan");$("nav").setAttribute("aria-label",tr("Bo’limlar"));
+  $("date").textContent=new Date().toLocaleDateString({uz:"uz-UZ",ru:"ru-RU",en:"en-US"}[P.lang],{day:"numeric",month:"long",year:"numeric"});
+  $("thm").textContent=isDark()?"☀️":"🌙";$("thm").setAttribute("aria-label",tr("Rejim"));$("lockbtn").setAttribute("aria-label",tr("Qulflash"));
+}
+var fails=0,until=0,act=Date.now(),hid=0;
+function touch(){act=Date.now()}
+["click","keydown","touchstart","input"].forEach(function(e){document.addEventListener(e,touch,{passive:true})});
+setInterval(function(){if(KEY&&Date.now()-act>18e4)lockUI()},5000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)hid=Date.now();else if(KEY&&hid&&Date.now()-hid>6e4)lockUI()});
+$("thm").onclick=function(){P.theme=isDark()?"light":"dark";saveP();applyTheme();applyStatic()};
+$("lockbtn").onclick=function(){lockUI()};
+function start(){touch();$("lock").style.display="none";applyStatic();V="home";draw();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
+function lockUI(){
+  S=fresh();KEY=null;$("main").innerHTML="";$("nav").innerHTML="";applyStatic();
+  var L=$("lock");L.innerHTML="";L.style.display="flex";
+  var has=!!getL("kassa3");
+  var p1=h("input",{type:"password",autocomplete:has?"current-password":"new-password","aria-label":"Parol",placeholder:has?"Parol":"Parol (kamida 6 belgi)"});
+  var p2=has?null:h("input",{type:"password",autocomplete:"new-password","aria-label":"Parolni takrorlang",placeholder:"Parolni takrorlang",style:"margin-top:8px"});
+  var msg=h("div",{class:"msg"});
+  var b=h("button",{class:"main",text:has?"Kirish":"Saqlash",style:"width:100%",onclick:run});
+  function ent(e){if(e.key==="Enter")run()}
+  p1.onkeydown=ent;if(p2)p2.onkeydown=ent;
+  function run(){
+    var now=Date.now();if(now<until){msg.textContent=tr("Kuting:")+" "+Math.ceil((until-now)/1000)+" s";return}
+    if(!window.crypto||!crypto.subtle){msg.textContent=tr("Brauzer shifrlashni qo’llamaydi.");return}
+    var pw=p1.value;
+    if(has){
+      var blob=getL("kassa3"),o;try{o=JSON.parse(blob)}catch(e){msg.textContent=tr("Parol noto’g’ri.");return}
+      b.disabled=true;
+      mkKey(pw,unb(o.s)).then(function(k){return dec(blob,k).then(function(d){KEY=k;SALT=unb(o.s);fails=0;load(d);start()})}).catch(function(){fails++;if(fails>=5){until=Date.now()+3e4;fails=0}msg.textContent=tr("Parol noto’g’ri.");b.disabled=false})
+    }else{
+      if(pw.length<6){msg.textContent=tr("Parol juda qisqa.");return}
+      if(pw!==p2.value){msg.textContent=tr("Parollar mos emas.");return}
+      b.disabled=true;SALT=crypto.getRandomValues(new Uint8Array(16));
+      mkKey(pw,SALT).then(function(k){KEY=k;var old=null;try{old=JSON.parse(getL("kassa2"))}catch(e){}load(old);return enc()}).then(function(t){try{localStorage.setItem("kassa3",t);localStorage.removeItem("kassa2")}catch(e){}start()}).catch(function(){msg.textContent=tr("Brauzer shifrlashni qo’llamaydi.");b.disabled=false})
+    }
+  }
+  var box=h("div",{class:"card lockbox"},[h("h2",{text:has?"Kirish":"Parol o’rnating"}),p1,p2,msg,b]);
+  if(!has)box.appendChild(h("div",{class:"sm",style:"margin-top:8px",text:"Parolni unutsangiz, ma’lumotni tiklab bo’lmaydi. Zaxira nusxa oling."}));
+  var lr=h("div",{style:"display:flex;gap:6px;margin-top:12px;justify-content:center;flex-wrap:wrap"});
+  [["uz","O’zbekcha"],["ru","Русский"],["en","English"]].forEach(function(x){lr.appendChild(h("button",{text:x[1],class:P.lang===x[0]?"main":"",onclick:function(){P.lang=x[0];saveP();lockUI()}}))});
+  box.appendChild(lr);L.appendChild(box);p1.focus();
+}
+applyTheme();lockUI();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>
